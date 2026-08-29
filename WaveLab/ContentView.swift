@@ -1,69 +1,38 @@
 import SwiftUI
+import WebKit
 
-/// Root view: wave field (top) + controls (bottom), with interference pattern in between.
+/// WaveLab — Wave Superposition interactive lab.
+/// WKWebView shell that loads the bundled single-file HTML demo (offline, no network needed).
 struct ContentView: View {
-    @StateObject private var engine = WaveEngine()
-
     var body: some View {
-        ZStack {
-            // Background
-            Color(red: 0.08, green: 0.09, blue: 0.18)
-                .ignoresSafeArea()
+        WebViewContainer()
+            .ignoresSafeArea()
+            .preferredColorScheme(.dark) // Physics visuals work best in dark mode
+    }
+}
 
-            VStack(spacing: 0) {
-                // ---- Header ----
-                headerView
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
+/// Loads the bundled `web/index.html` from the app bundle — fully offline.
+struct WebViewContainer: UIViewRepresentable {
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.allowsInlineMediaPlayback = true
 
-                // ---- Wave Field (main visualisation) ----
-                WaveFieldView(engine: engine)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 8)
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.isOpaque = false
+        webView.backgroundColor = UIColor.clear
+        webView.scrollView.bounces = false
+        webView.scrollView.showsVerticalScrollIndicator = false
+        webView.scrollView.showsHorizontalScrollIndicator = false
 
-                // ---- Interference pattern graph ----
-                InterferencePatternView(engine: engine)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 10)
+        // Disable link/long-press preview menus — this is an app, not a browser page
+        webView.allowsLinkPreview = false
 
-                // ---- Control Panel (bottom) ----
-                ControlPanel(engine: engine)
-                    .padding(.top, 8)
-            }
+        if let url = Bundle.main.url(forResource: "index", withExtension: "html") {
+            webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         }
+
+        return webView
     }
 
-    // MARK: - Header
-
-    private var headerView: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Young's Double-Slit")
-                    .font(.title3.weight(.bold))
-                    .foregroundColor(.white)
-                Text("Wave Interference Lab")
-                    .font(.caption)
-                    .foregroundColor(.white.opacity(0.55))
-            }
-            Spacer()
-            HStack(spacing: 6) {
-                Image(systemName: "circle.fill")
-                    .font(.system(size: 6))
-                    .foregroundColor(.blue)
-                Text("S\u{2081}")
-                    .font(.caption2)
-                    .foregroundColor(.white.opacity(0.5))
-                Image(systemName: "circle.fill")
-                    .font(.system(size: 6))
-                    .foregroundColor(.orange)
-                Text("S\u{2082}")
-                    .font(.caption2)
-                    .foregroundColor(.white.opacity(0.5))
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Color.white.opacity(0.08))
-            .clipShape(Capsule())
-        }
-    }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
 }

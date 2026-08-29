@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WaveLab Lab · Interactive Wave Superposition | CIE A-Level Physics 9702</title>
+    <meta name="description" content="WaveLab Lab — interactive superposition of two waves: amplitude, phase difference, frequency, beat. CIE A-Level Physics 9702.">
+<script defer src="https://umami-w8np.vercel.app/script.js" data-website-id="4094c41a-5748-4efa-9ab8-06e51210ce09"></script>
+    <style>
+        /* ========= CSS Variables ========= */
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --surface-elevated: #1c2333;
+            --border: #30363d;
+            --border-active: #58a6ff;
+            --text: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --accent: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-yellow: #d2991d;
+            --accent-purple: #a371f7;
+            --accent-orange: #f0883e;
+            --wave1: #58a6ff;
+            --wave2: #f85149;
+            --resultant: #3fb950;
+            --radius: 10px;
+            --radius-sm: 6px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.5);
+            --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+            --font: 'Segoe UI','Inter','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+            --font-mono: 'Cascadia Code','Fira Code','JetBrains Mono',Consolas,monospace;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ========= Nav Bar ========= */
+        .nav-bar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -0.3px;
+            color: #fff;
+            text-decoration: none;
+        }
+        .nav-brand .logo-icon {
+            width: 32px; height: 32px;
+            background: linear-gradient(135deg, var(--wave1), var(--accent-purple));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 3px;
+        }
+        .nav-tab {
+            padding: 7px 18px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            transition: all var(--transition);
+            white-space: nowrap;
+            font-family: var(--font);
+        }
+        .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+        .nav-tab.active {
+            background: var(--surface-elevated);
+            color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .nav-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .nav-btn {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+        }
+        .nav-btn:hover { color: #fff; border-color: var(--text-secondary); background: var(--surface-elevated); }
+
+        /* ========= Main Content ========= */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+        /* ========= Learn Page ========= */
+        .learn-hero {
+            text-align: center;
+            padding: 48px 20px 32px;
+        }
+        .learn-hero h1 {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            line-height: 1.2;
+            background: linear-gradient(135deg, var(--wave1), var(--accent-green), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .learn-hero .subtitle {
+            color: var(--text-secondary);
+            font-size: 15px;
+            margin-top: 10px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .defs-list-container {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 8px 24px 64px;
+        }
+        .defs-list {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+        .defs-list-item {
+            display: flex;
+            gap: 18px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+        .defs-list-item:last-child { border-bottom: none; }
+        .defs-list-item:hover { background: rgba(255,255,255,0.02); }
+        .defs-list-num {
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(88,166,255,0.12);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+        .defs-list-content { flex: 1; min-width: 0; }
+        .defs-list-term {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text);
+            letter-spacing: -0.2px;
+        }
+        .defs-list-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+        .defs-list-text strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+        .defs-list-alts {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .defs-list-or {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            padding: 2px 0;
+        }
+        .defs-list-alt {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            padding-left: 14px;
+            border-left: 2px solid var(--border);
+        }
+        .btn {
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-elevated);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: var(--font);
+            transition: all var(--transition);
+            white-space: nowrap;
+        }
+        .btn:hover { border-color: var(--text-secondary); }
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            font-weight: 700;
+        }
+        .btn-primary:hover { background: #4090e0; border-color: #4090e0; }
+        .btn-ghost { background: transparent; border-color: transparent; }
+        .btn-ghost:hover { background: rgba(255,255,255,0.05); }
+
+        /* ========= Explore Page (based on original) ========= */
+        .explore-container {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+        .viz-column {
+            flex: 1 1 700px;
+            min-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .ctrl-column {
+            flex: 0 0 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .canvas-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            box-shadow: var(--shadow);
+            min-height: 120px;
+        }
+        .canvas-card .card-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+        .dot-wave1 { background:var(--wave1); }
+        .dot-wave2 { background:var(--wave2); }
+        .dot-resultant { background:var(--resultant); }
+
+        canvas {
+            display:block;
+            width:100%;
+            height:auto;
+            cursor:default;
+            border-radius:6px;
+            background:#0d1117;
+        }
+        .spatial-canvas { cursor:col-resize; touch-action:none; -webkit-touch-callout:none; }
+
+        .control-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .control-panel h3 {
+            font-size: 14px; font-weight: 700;
+            letter-spacing: 0.5px; text-align: center;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .control-group label {
+            font-size: 11px; font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .control-group label .val {
+            font-weight: 700; font-size: 12px;
+            background: var(--bg); padding: 3px 9px;
+            border-radius: 14px; min-width: 50px;
+            text-align: center; transition: var(--transition);
+        }
+        .val.wave1-val { color:var(--wave1); }
+        .val.wave2-val { color:var(--wave2); }
+        .val.phase-val { color:var(--accent-yellow); }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%; height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            outline: none; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        input[type="range"]::-webkit-slider-thumb:active { transform:scale(1.15); }
+        .slider-wave1::-webkit-slider-thumb { background:var(--wave1); }
+        .slider-wave2::-webkit-slider-thumb { background:var(--wave2); }
+        .slider-phase::-webkit-slider-thumb { background:var(--accent-yellow); }
+        .slider-freq1::-webkit-slider-thumb { background:#6db3e0; }
+        .slider-freq2::-webkit-slider-thumb { background:#e87888; }
+
+        .preset-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+        .preset-btn {
+            flex:1 1 auto; padding:8px 9px;
+            font-size:10px; font-weight:600; letter-spacing:0.3px;
+            border:1px solid var(--border); border-radius:20px;
+            cursor:pointer; background:var(--bg); color:var(--text-secondary);
+            transition:all var(--transition); white-space:nowrap; text-align:center;
+            font-family:var(--font);
+        }
+        .preset-btn:hover { background:#21262d; border-color:#555; color:#fff; }
+        .preset-btn:active { transform:scale(0.96); }
+        .preset-btn.active-preset {
+            background:rgba(88,166,255,0.12); border-color:var(--accent); color:#fff;
+            box-shadow:0 0 12px rgba(88,166,255,0.2);
+        }
+
+        .info-row { display:flex; gap:6px; flex-wrap:wrap; }
+        .info-chip {
+            flex:1 1 auto; background:var(--bg); border-radius:8px;
+            padding:7px 10px; text-align:center;
+            font-size:10px; font-weight:600; letter-spacing:0.3px;
+            border:1px solid transparent; min-width:50px; transition:all 0.3s;
+        }
+        .info-chip.wave1-chip { border-color:rgba(88,166,255,0.3); color:#a0c8f0; }
+        .info-chip.wave2-chip { border-color:rgba(248,81,73,0.3); color:#f0a0a0; }
+        .info-chip.resultant-chip { border-color:rgba(63,185,80,0.3); color:#a0e8b0; }
+        .info-chip .chip-val { font-size:16px; font-weight:700; display:block; line-height:1.3; }
+
+        .legend-inline {
+            display:flex; gap:14px; font-size:10px; font-weight:500;
+            color:var(--text-secondary); flex-wrap:wrap; justify-content:center; padding:4px 0;
+        }
+        .legend-inline span { display:flex; align-items:center; gap:5px; }
+        .ld { width:18px; height:3px; border-radius:2px; display:inline-block; }
+        .ld-w1 { background:var(--wave1); }
+        .ld-w2 { background:var(--wave2); }
+        .ld-res { background:var(--resultant); height:4px; }
+
+        .toggle-btn {
+            background:var(--bg); border:1px solid var(--border); border-radius:20px;
+            padding:8px 16px; cursor:pointer; font-size:11px; font-weight:600;
+            letter-spacing:0.4px; color:var(--text); transition:all var(--transition); text-align:center;
+            font-family:var(--font);
+        }
+        .toggle-btn:hover { background:#21262d; border-color:#555; }
+        .toggle-btn.paused { background:rgba(248,81,73,0.12); border-color:rgba(248,81,73,0.4); color:var(--accent-red); }
+
+        /* ========= Challenge Page ========= */
+        .challenge-header {
+            text-align: center;
+            padding: 32px 20px 24px;
+        }
+        .challenge-header h2 { font-size: 28px; font-weight: 800; }
+        .challenge-header .score-display {
+            font-size: 14px; color: var(--text-secondary); margin-top: 6px;
+        }
+        .score-display .score-num {
+            font-size: 40px; font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .quiz-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            max-width: 700px;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+        }
+        .quiz-progress {
+            display: flex; gap: 6px; margin-bottom: 20px;
+        }
+        .quiz-progress-dot {
+            width: 100%; height: 4px; border-radius: 2px;
+            background: var(--border); transition: all var(--transition);
+        }
+        .quiz-progress-dot.correct { background: var(--accent-green); }
+        .quiz-progress-dot.wrong { background: var(--accent-red); }
+        .quiz-question { font-size: 17px; font-weight: 600; line-height: 1.6; margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option {
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all var(--transition);
+            text-align: left;
+            font-family: var(--font);
+            color: var(--text);
+        }
+        .quiz-option:hover { border-color: var(--text-secondary); background: var(--surface-elevated); }
+        .quiz-option.correct-answer { border-color: var(--accent-green); background: rgba(63,185,80,0.12); }
+        .quiz-option.wrong-answer { border-color: var(--accent-red); background: rgba(248,81,73,0.12); }
+        .quiz-option:disabled { cursor: default; opacity: 0.85; }
+        .quiz-feedback {
+            padding: 12px 16px; border-radius: var(--radius-sm);
+            font-size: 13px; font-weight: 600; margin-top: 14px; display: none;
+        }
+        .quiz-feedback.show { display: block; }
+        .quiz-feedback.correct { background: rgba(63,185,80,0.1); color: var(--accent-green); border: 1px solid rgba(63,185,80,0.3); }
+        .quiz-feedback.wrong { background: rgba(248,81,73,0.1); color: var(--accent-red); border: 1px solid rgba(248,81,73,0.3); }
+        
+        /* Difficulty Selector */
+        .diff-selector {
+            display: flex; gap: 8px; justify-content: center;
+            margin-bottom: 18px; flex-wrap: wrap;
+        }
+        .diff-btn {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--bg);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: var(--font);
+            color: var(--text-secondary);
+            transition: all var(--transition);
+        }
+        .diff-btn:hover { border-color: var(--text-secondary); color: var(--text); }
+        .diff-btn.active {
+            background: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue);
+        }
+        .quiz-paper-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-orange);
+            background: rgba(230,126,34,0.1);
+            border: 1px solid rgba(230,126,34,0.25);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .quiz-final {
+            text-align: center; padding: 32px 0;
+        }
+        .quiz-final .final-score {
+            font-size: 56px; font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ========= Footer ========= */
+        .app-footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 16px 24px;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .app-footer .version { font-family: var(--font-mono); }
+
+        /* ========= Feedback Widget ========= */
+        .fb-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 340px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+            padding: 20px;
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .fb-widget.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .fb-widget.hide {
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            pointer-events: none;
+        }
+        .fb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .fb-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .fb-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            line-height: 1;
+            transition: all var(--transition);
+        }
+        .fb-close:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+        .fb-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .fb-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: var(--font);
+            transition: all var(--transition);
+            text-align: center;
+            white-space: nowrap;
+        }
+        .fb-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+        .fb-btn-useful:hover, .fb-btn-useful.selected { border-color: var(--accent-green); color: var(--accent-green); background: rgba(63,185,80,0.1); }
+        .fb-btn-okay:hover, .fb-btn-okay.selected { border-color: var(--accent-yellow); color: var(--accent-yellow); background: rgba(210,153,29,0.1); }
+        .fb-btn-more:hover, .fb-btn-more.selected { border-color: var(--accent-purple); color: var(--accent-purple); background: rgba(163,113,247,0.1); }
+        .fb-btn.selected { transform: translateY(-1px); }
+        .fb-expanded {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, margin-top 0.35s ease, padding-top 0.35s ease;
+        }
+        .fb-expanded.show {
+            max-height: 320px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+        .fb-experiments {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .fb-check {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            transition: all var(--transition);
+            user-select: none;
+        }
+        .fb-check:hover { border-color: var(--accent); color: var(--text); }
+        .fb-check input { accent-color: var(--accent); cursor: pointer; width: 14px; height: 14px; }
+        .fb-email {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 12px;
+            font-family: var(--font);
+            margin-bottom: 10px;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+        .fb-email:focus { border-color: var(--accent); }
+        .fb-email::placeholder { color: var(--text-muted); }
+        .fb-submit {
+            width: 100%;
+            padding: 10px;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+        .fb-thanks {
+            display: none;
+            text-align: center;
+            padding: 8px 0 4px;
+            color: var(--accent-green);
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .fb-thanks.show { display: block; }
+        .fb-mini {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+            cursor: pointer;
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all var(--transition);
+        }
+        .fb-mini.show { display: flex; }
+        .fb-mini:hover { border-color: var(--accent); transform: scale(1.08); }
+
+        @media (max-width: 600px) {
+            .fb-widget {
+                left: 12px; right: 12px; bottom: 12px; width: auto;
+            }
+            .fb-mini { bottom: 12px; right: 12px; }
+        }
+
+        /* ========= Teacher Mode ========= */
+        .teacher-page { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .teacher-header { text-align: center; padding: 24px 20px 16px; }
+        .teacher-mode-toggle {
+            display: flex; gap: 6px; justify-content: center; margin-bottom: 20px;
+            background: var(--bg); border-radius: 10px; padding: 3px; max-width: 320px; margin-left: auto; margin-right: auto;
+        }
+        .tmode-btn {
+            flex: 1; padding: 8px 18px; border: none; border-radius: 8px;
+            background: transparent; color: var(--text-secondary); font-size: 13px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: var(--font);
+        }
+        .tmode-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+        .tmode-btn.active { background: var(--surface-elevated); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .teacher-container { display: flex; gap: 20px; align-items: flex-start; }
+        .teacher-left { flex: 0 0 55%; min-width: 420px; }
+        .teacher-right { flex: 0 0 45%; min-width: 0; }
+        .teacher-filter {
+            display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+        }
+        .tfilter-btn {
+            padding: 5px 12px; border: 1px solid var(--border); border-radius: 20px;
+            background: var(--surface); color: var(--text-secondary); font-size: 11px;
+            cursor: pointer; transition: all 0.15s; font-family: var(--font);
+        }
+        .tfilter-btn:hover { border-color: var(--accent); color: var(--text); }
+        .tfilter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .teacher-selection-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 10px; font-size: 12px; color: var(--text-secondary);
+        }
+        .teacher-qbank {
+            max-height: 600px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+            padding-right: 6px;
+        }
+        .teacher-qbank::-webkit-scrollbar { width: 6px; }
+        .teacher-qbank::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        .tq-item {
+            display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+            cursor: pointer; transition: all 0.15s;
+        }
+        .tq-item:hover { border-color: var(--accent); }
+        .tq-item.selected { border-color: var(--accent-green); background: rgba(63,185,80,0.06); }
+        .tq-item.disabled { opacity: 0.4; cursor: not-allowed; }
+        .tq-checkbox {
+            width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 4px;
+            flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; color: var(--accent-green);
+        }
+        .tq-item.selected .tq-checkbox { border-color: var(--accent-green); background: var(--accent-green); color: #fff; }
+        .tq-content { flex: 1; min-width: 0; }
+        .tq-text {
+            font-size: 12px; line-height: 1.5; color: var(--text-secondary);
+            overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+            -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+        }
+        .tq-meta { display: flex; gap: 8px; margin-top: 4px; }
+        .tq-paper { font-size: 10px; color: var(--accent); font-weight: 600; }
+        .tq-topic { font-size: 10px; color: var(--text-muted); }
+
+        .random-config { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+        .random-topics { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+        .random-topic-check {
+            display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text);
+            padding: 8px 12px; background: var(--bg); border-radius: 6px; cursor: pointer;
+        }
+        .random-topic-check input { width: 16px; height: 16px; accent-color: var(--accent); }
+        .rt-count { font-size: 10px; color: var(--text-muted); margin-left: auto; }
+        .random-num-row { display: flex; align-items: center; gap: 10px; }
+
+        .teacher-preview-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+        }
+        .teacher-export-btns { display: flex; gap: 8px; }
+        .teacher-preview {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+            padding: 20px 1.5cm; min-height: 500px;
+        }
+
+        /* Exam Paper Styling */
+        .exam-paper { font-family: Arial, sans-serif; color: #1a1a1a; }
+        .exam-paper .exam-head { text-align: center; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid #333; }
+        .exam-paper .exam-head h1 { font-size: 12pt; font-weight: 700; margin: 0; letter-spacing: 0.5px; }
+        .exam-paper .exam-head .exam-sub { font-size: 10pt; color: #444; margin-top: 4px; }
+        .exam-paper .exam-head .exam-info { font-size: 10pt; color: #666; margin-top: 6px; }
+        .exam-q-block {
+            display: flex; gap: 12px; align-items: flex-start;
+            margin-bottom: 24px; page-break-inside: avoid; break-inside: avoid;
+        }
+        .exam-q-num { flex: 0 0 28px; font-weight: 700; font-size: 10pt; line-height: 1.5; text-align: left; }
+        .exam-q-content { flex: 1; min-width: 0; }
+        .exam-q-text { font-size: 10pt; line-height: 1.5; }
+        .exam-q-img { max-width: 100%; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; }
+        .exam-options { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+        .exam-options.stacked { grid-template-columns: 1fr; gap: 4px 0; }
+        .exam-opt { font-size: 10pt; line-height: 1.5; }
+        .exam-opt-label { font-weight: 700; margin-right: 6px; }
+        .qp-table { border-collapse: collapse; margin: 10px 0; width: 100%; font-size: 10pt; }
+        .qp-table th, .qp-table td { border: 1px solid #333; padding: 6px 10px; text-align: left; }
+        .qp-table th { background: #f0f0f0; text-align: center; font-weight: 700; }
+
+        /* Answer key page (PDF export only) */
+        .exam-answers { page-break-before: always; margin-top: 24px; }
+        .exam-answers h2 { font-family: Arial, sans-serif; font-size: 14pt; border-bottom: 1px solid #999; padding-bottom: 6px; margin-bottom: 14px; }
+        .exam-answers table { font-family: Arial, sans-serif; font-size: 11pt; width: 100%; border-collapse: collapse; }
+        .exam-answers td { padding: 5px 14px; }
+
+        /* Print styles for PDF export */
+        #quizPrintArea { display: none; }
+        @media print {
+            body * { visibility: hidden !important; }
+            #quizPrintArea, #quizPrintArea * { visibility: visible !important; }
+            #quizPrintArea {
+                display: block !important;
+                position: absolute; left: 0; top: 0; width: 100%;
+                background: #fff !important; color: #000 !important;
+                padding: 30px 1.5cm;
+            }
+            .exam-q-block { page-break-inside: avoid !important; }
+            @page { margin: 1.5cm 1.5cm; }
+        }
+
+        /* ========= Responsive ========= */
+        @media (max-width: 1050px) {
+            .explore-container { flex-direction:column; align-items:center; }
+            .viz-column { min-width:100%; flex:1 1 auto; }
+            .ctrl-column { flex:1 1 auto; width:100%; max-width:600px; }
+            .teacher-container { flex-direction: column; }
+            .teacher-left { min-width: 100%; }
+        }
+        @media (max-width: 640px) {
+            .main-content { padding:10px; }
+            .canvas-card { padding:8px 6px; }
+            .control-panel { padding:12px 14px; gap:10px; }
+            .nav-bar { padding:0 12px; }
+            .nav-tab { padding:6px 12px; font-size:11px; }
+            .nav-brand { font-size:14px; }
+            .learn-hero h1 { font-size:26px; }
+            .quiz-card { padding:16px; }
+            .btn { padding:8px 14px; font-size:12px; }
+        }
+
+        /* ========= Toast/Notification ========= */
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: var(--surface-elevated); border: 1px solid var(--border-active);
+            border-radius: 12px; padding: 12px 24px; font-size: 13px; font-weight: 600;
+            z-index: 200; box-shadow: var(--shadow);
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            display: none;
+        }
+        .toast.show { display: block; }
+        @keyframes toastIn { from { opacity:0; transform:translateX(-50%) translateY(20px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+        @keyframes toastOut { from { opacity:1; } to { opacity:0; } }
+
+        /* ========= Feedback Page ========= */
+        .feedback-page { padding-bottom: 60px; }
+        .feedback-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        .fb-tab {
+            flex: 1;
+            min-width: 90px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            font-family: var(--font);
+            transition: all var(--transition);
+        }
+        .fb-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+        .fb-tab.active {
+            background: var(--surface-elevated);
+            color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .fb-panel { display: none; }
+        .fb-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            text-align: center;
+        }
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+        .stat-value.green { color: var(--accent-green); }
+        .stat-value.blue { color: var(--accent); }
+        .stat-value.yellow { color: var(--accent-yellow); }
+        .stat-value.red { color: var(--accent-red); }
+        .stat-value.purple { color: var(--accent-purple); }
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Mastery bars */
+        .mastery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .mastery-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+        }
+        .mastery-card .topic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .topic-header .topic-code {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: var(--bg);
+            color: var(--accent);
+            letter-spacing: 0.3px;
+        }
+        .topic-header .topic-name { font-size: 14px; font-weight: 700; }
+        .topic-header .topic-pct { font-size: 16px; font-weight: 800; }
+        .mastery-bar-bg {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg);
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .mastery-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+        }
+        .mastery-card .topic-detail {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .bar-high { background: var(--accent-green); }
+        .bar-mid { background: var(--accent-yellow); }
+        .bar-low { background: var(--accent-red); }
+
+        /* Wrong answer cards */
+        .wrong-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+        .wrong-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            border-left: 3px solid var(--accent-red);
+        }
+        .wrong-card .wrong-q {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .wrong-card .wrong-detail {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 20px;
+            margin-bottom: 8px;
+        }
+        .wrong-card .wrong-detail span { display: inline-flex; align-items: center; gap: 4px; }
+        .wrong-card .wrong-exp {
+            font-size: 12px;
+            color: var(--accent-green);
+            background: rgba(63,185,80,0.08);
+            padding: 8px 12px;
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+        .wrong-card .wrong-time {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+        .wrong-card.repeat {
+            border-left: 3px solid #e8590c;
+            background: linear-gradient(135deg, var(--surface), rgba(232,89,12,0.04));
+        }
+        .repeat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: #e8590c;
+            color: #fff;
+            margin-left: 6px;
+            white-space: nowrap;
+        }
+
+        /* CIE Syllabus overview */
+        .syllabus-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+        .syllabus-table th, .syllabus-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        .syllabus-table th {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: var(--bg);
+        }
+        .syllabus-table tr:last-child td { border-bottom: none; }
+        .syllabus-table .mastery-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .syllabus-table .mini-bar-bg {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg);
+            max-width: 120px;
+        }
+        .syllabus-table .mini-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        /* Chart container */
+        .chart-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .chart-container h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .chart-container canvas {
+            background: var(--bg);
+            border-radius: 6px;
+        }
+        .chart-legend {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .chart-legend span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Report */
+        .report-header {
+            text-align: center;
+            padding: 24px 0 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .report-header h2 { font-size: 22px; font-weight: 800; }
+        .report-header .report-date {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .report-section {
+            margin-bottom: 24px;
+        }
+        .report-section h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .report-insight {
+            background: rgba(88,166,255,0.08);
+            border: 1px solid rgba(88,166,255,0.2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .report-insight.warn {
+            background: rgba(248,81,73,0.08);
+            border-color: rgba(248,81,73,0.2);
+        }
+        .report-insight.good {
+            background: rgba(63,185,80,0.08);
+            border-color: rgba(63,185,80,0.2);
+        }
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        .empty-state p { font-size: 14px; line-height: 1.6; }
+
+        /* Responsive Feedback */
+        @media (max-width: 768px) {
+            .feedback-tabs { flex-wrap: nowrap; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .mastery-grid { grid-template-columns: 1fr; }
+            .syllabus-table { font-size: 11px; }
+            .syllabus-table th, .syllabus-table td { padding: 8px 10px; }
+        }
+
+
+        /* ========= Definitions Review ========= */
+        .defs-overlay {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 300;
+            align-items: center; justify-content: center;
+        }
+        .defs-overlay.active { display: flex; }
+        .defs-modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            max-width: 600px; width: 90%;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.3s ease;
+        }
+        .defs-modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .defs-modal .defs-progress { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; }
+        .defs-term-display {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 8px; padding: 20px; margin-bottom: 16px;
+            font-size: 15px; line-height: 1.7; color: var(--text);
+            min-height: 80px;
+        }
+        .defs-input-row { display: flex; gap: 10px; margin-bottom: 16px; }
+        .defs-input {
+            flex: 1; padding: 10px 14px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text); font-size: 14px;
+            font-family: var(--font);
+        }
+        .defs-input:focus { outline: none; border-color: var(--border-active); }
+        .defs-feedback {
+            padding: 10px 14px; border-radius: 6px; font-size: 13px;
+            font-weight: 600; margin-bottom: 16px; display: none;
+        }
+        .defs-feedback.correct { display: block; background: rgba(63,185,80,0.1); color: var(--accent-green); border: 1px solid rgba(63,185,80,0.3); }
+        .defs-feedback.wrong { display: block; background: rgba(248,81,73,0.1); color: var(--accent-red); border: 1px solid rgba(248,81,73,0.3); }
+        .defs-feedback.revealed { display: block; background: rgba(210,153,29,0.1); color: var(--accent-yellow); border: 1px solid rgba(210,153,29,0.3); }
+        .defs-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+        .defs-final { text-align: center; padding: 20px 0; }
+        .defs-final .defs-score {
+            font-size: 48px; font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ========= Lesson Materials Upload (REMOVED) ========= */
+    </style>
+</head>
+<body>
+
+    <!-- ========= NAV BAR ========= -->
+    <nav class="nav-bar">
+        <a class="nav-brand" href="#">
+            <span class="logo-icon">🌊</span>
+            WaveLab Teacher
+        </a>
+        <div class="nav-actions">
+            <button class="nav-tab lang-toggle" id="langToggle" onclick="toggleLanguage()">中文</button>
+            <button class="nav-btn" onclick="sharePage()" data-en-title="Share" data-zh-title="分享" title="Share">🔗</button>
+            <button class="nav-btn" onclick="toggleFullscreen()" data-en-title="Fullscreen" data-zh-title="全屏" title="Fullscreen">⛶</button>
+        </div>
+    </nav>
+
+    <!-- ========= MAIN CONTENT ========= -->
+    <div class="main-content">
+
+        <!-- PAGE: Explore (Lab) -->
+        <div class="page active" id="page-explore">
+            <div class="explore-container">
+                <div class="viz-column">
+                    <div class="canvas-card" id="spatialCard">
+                        <div class="card-title">
+                            <span class="dot dot-wave1"></span> Wave 1
+                            <span class="dot dot-wave2"></span> Wave 2
+                            <span class="dot dot-resultant"></span> Resultant
+                            <span data-en="&nbsp;— Spatial Snapshot" data-zh="&nbsp;— 空间波形快照">&nbsp;— Spatial Snapshot</span>
+                        </div>
+                        <canvas id="spatialCanvas" class="spatial-canvas" width="1100" height="420"></canvas>
+                        <div class="legend-inline" style="margin-top:4px;">
+                            <span><span class="ld ld-w1"></span> Wave 1</span>
+                            <span><span class="ld ld-w2"></span> Wave 2</span>
+                            <span><span class="ld ld-res"></span> Resultant</span>
+                            <span style="color:#555;">|</span>
+                            <span style="color:#888;" data-en="⟵ Drag vertical line to move observer" data-zh="⟵ 拖动竖线移动观察点">⟵ Drag vertical line to move observer</span>
+                        </div>
+                    </div>
+                    <div class="canvas-card" id="timeCard">
+                        <div class="card-title" data-en="📍 Observer Displacement—Time Graph" data-zh="📍 观察点位移—时间图">📍 Observer Displacement—Time Graph</div>
+                        <canvas id="timeCanvas" width="1100" height="280"></canvas>
+                        <div class="legend-inline" style="margin-top:4px;">
+                            <span><span class="ld ld-w1"></span> <span data-en="Wave 1 displacement" data-zh="Wave 1 位移">Wave 1 displacement</span></span>
+                            <span><span class="ld ld-w2"></span> <span data-en="Wave 2 displacement" data-zh="Wave 2 位移">Wave 2 displacement</span></span>
+                            <span><span class="ld ld-res"></span> <span data-en="Resultant displacement" data-zh="Resultant 位移">Resultant displacement</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ctrl-column">
+                    <div class="control-panel">
+                        <h3 data-en="🎛️ Parameters" data-zh="🎛️ 参数控制">🎛️ Parameters</h3>
+                        <div class="control-group">
+                            <label>Wave 1 Amplitude <span class="val wave1-val" id="valA1">1.00</span></label>
+                            <input type="range" id="sliderA1" class="slider-wave1" min="0.1" max="2.5" step="0.01" value="1.0">
+                        </div>
+                        <div class="control-group">
+                            <label>Wave 2 Amplitude <span class="val wave2-val" id="valA2">1.00</span></label>
+                            <input type="range" id="sliderA2" class="slider-wave2" min="0.1" max="2.5" step="0.01" value="1.0">
+                        </div>
+                        <div class="control-group">
+                            <label data-en="Phase difference (φ₂ − φ₁)" data-zh="相位差 (φ₂ − φ₁)">Phase difference (φ₂ − φ₁) <span class="val phase-val" id="valPhase">0°</span></label>
+                            <input type="range" id="sliderPhase" class="slider-phase" min="0" max="360" step="1" value="0">
+                        </div>
+                        <div class="control-group">
+                            <label>Wave 1 Frequency <span class="val wave1-val" id="valF1">1.00 Hz</span></label>
+                            <input type="range" id="sliderF1" class="slider-freq1" min="0.3" max="3.5" step="0.01" value="1.0">
+                        </div>
+                        <div class="control-group">
+                            <label>Wave 2 Frequency <span class="val wave2-val" id="valF2">1.00 Hz</span></label>
+                            <input type="range" id="sliderF2" class="slider-freq2" min="0.3" max="3.5" step="0.01" value="1.0">
+                        </div>
+                        <div class="control-group">
+                            <label data-en="Observer x₀" data-zh="观察点 x₀">Observer x₀ <span class="val" id="valObs" style="color:#ccc;">3.00</span></label>
+                            <input type="range" id="sliderObs" min="0.3" max="5.7" step="0.01" value="3.0">
+                        </div>
+                        <div class="preset-buttons" id="presetButtons">
+                            <button class="preset-btn active-preset" data-preset="constructive" data-en="✅ Constructive" data-zh="✅ 相长干涉">✅ Constructive</button>
+                            <button class="preset-btn" data-preset="destructive" data-en="❌ Destructive" data-zh="❌ 相消干涉">❌ Destructive</button>
+                            <button class="preset-btn" data-preset="beat" data-en="🎵 Beat" data-zh="🎵 拍频">🎵 Beat</button>
+                            <button class="preset-btn" data-preset="partial" data-en="🔄 Partial" data-zh="🔄 部分叠加">🔄 Partial</button>
+                            <button class="preset-btn" data-preset="diffAmp" data-en="📏 Different amplitudes" data-zh="📏 不同振幅">📏 Different amplitudes</button>
+                        </div>
+                        <button class="toggle-btn" id="togglePlay" style="width:100%;" data-en="⏯️ Pause animation" data-zh="⏯️ 暂停动画">⏯️ Pause animation</button>
+                        <div class="info-row">
+                            <div class="info-chip wave1-chip"><span data-en="Wave 1 disp." data-zh="Wave 1 位移">Wave 1 disp.</span><span class="chip-val" id="chipDisp1">0.00</span></div>
+                            <div class="info-chip wave2-chip"><span data-en="Wave 2 disp." data-zh="Wave 2 位移">Wave 2 disp.</span><span class="chip-val" id="chipDisp2">0.00</span></div>
+                            <div class="info-chip resultant-chip">Resultant<span class="chip-val" id="chipDispR">0.00</span></div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-chip" style="border-color:rgba(88,166,255,0.3);color:#a0c8f0;">λ₁<span class="chip-val" id="chipLambda1" style="font-size:12px;">2.00</span></div>
+                            <div class="info-chip" style="border-color:rgba(248,81,73,0.3);color:#f0a0a0;">λ₂<span class="chip-val" id="chipLambda2" style="font-size:12px;">2.00</span></div>
+                            <div class="info-chip" style="border-color:rgba(210,153,29,0.3);color:#d0c090;"><span data-en="Type" data-zh="干涉类型">Type</span><span class="chip-val" id="chipInterference" style="font-size:11px;">Constructive</span></div>
+                        </div>
+                        <button class="btn" style="width:100%;margin-top:6px;" onclick="saveExploreState()" data-en="💾 Save parameters" data-zh="💾 保存当前参数">💾 Save parameters</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+    </div>
+
+    <!-- Hidden print area for PDF export -->
+
+    <!-- ========= FOOTER ========= -->
+    <footer class="app-footer">
+        <span>WaveLab Lab v1.0 <span class="version">· Build 2026.08</span></span>
+        <span data-en="Interactive wave superposition · Shortcuts: Space=pause, 1-5=presets, R=reset" data-zh="波的叠加交互实验 · 快捷键: 空格=暂停, 1-5=预设, R=重置">For A-Level physics teachers · Shortcuts: Ctrl+1/2/3=switch page, Space=pause</span>
+        <span>Made by Xiaoyu MA · EdTech + AI</span>
+    </footer>
+
+    <!-- ========= Feedback Widget ========= -->
+    <div class="fb-widget" id="fbWidget">
+        <div class="fb-header">
+            <span class="fb-title" data-en="🌊 Is this tool useful?" data-zh="🌊 这个工具有用吗？">🌊 Is this tool useful?</span>
+            <button class="fb-close" id="fbClose" data-en-title="Later" data-zh-title="稍后再说" title="Later">✕</button>
+        </div>
+        <div class="fb-buttons" id="fbButtons">
+            <button class="fb-btn fb-btn-useful" data-vote="useful" data-en="👍 Useful" data-zh="👍 有用">👍 Useful</button>
+            <button class="fb-btn fb-btn-okay" data-vote="okay" data-en="👎 Okay" data-zh="👎 一般">👎 Okay</button>
+            <button class="fb-btn fb-btn-more" data-vote="more" data-en="💡 Want other topics" data-zh="💡 想要别的topic">💡 Want other topics</button>
+        </div>
+        <div class="fb-expanded" id="fbExpanded">
+            <div class="fb-experiments">
+                <label class="fb-check"><input type="checkbox" value="standing_wave"> <span data-en="Standing waves" data-zh="驻波">Standing waves</span></label>
+                <label class="fb-check"><input type="checkbox" value="diffraction_grating"> <span data-en="Diffraction grating" data-zh="衍射光栅">Diffraction grating</span></label>
+                <label class="fb-check"><input type="checkbox" value="beats"> <span data-en="Beats" data-zh="拍频">Beats</span></label>
+                <label class="fb-check"><input type="checkbox" value="other"> <span data-en="Other topics" data-zh="其他章节">Other topics</span></label>
+            </div>
+            <input type="email" class="fb-email" id="fbEmail" data-en-placeholder="Email (optional, for new topic notifications)" data-zh-placeholder="邮箱（选填，有新 topic 通知你）" placeholder="Email (optional, for new topic notifications)">
+        </div>
+        <button class="btn btn-primary fb-submit" id="fbSubmit" data-en="Submit feedback" data-zh="提交反馈">Submit feedback</button>
+        <div class="fb-thanks" id="fbThanks" data-en="✅ Thanks for your feedback! Your voice matters 🌊" data-zh="✅ 感谢反馈！你的声音很重要 🌊">✅ Thanks for your feedback! Your voice matters 🌊</div>
+    </div>
+
+    <!-- Feedback mini button (after close) -->
+    <div class="fb-mini" id="fbMini" data-en-title="Feedback" data-zh-title="反馈" title="Feedback">💬</div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>// ==================== APP SHELL ====================
+
+        // Safe storage wrapper — WKWebView (iOS) may throw on localStorage access
+        // when the page is loaded from a local file. Never let that break the app.
+        const store = {
+            get(key) { try { return localStorage.getItem(key); } catch(e) { return null; } },
+            set(key, val) { try { localStorage.setItem(key, val); } catch(e) {} },
+            remove(key) { try { localStorage.removeItem(key); } catch(e) {} }
+        };
+
+        // Language switcher: default English; toggle to Chinese (bilingual) version
+        let pageLang = store.get('wavelab-teacher-lang') || 'en';
+
+        function applyLanguage(lang) {
+            pageLang = lang;
+            store.set('wavelab-teacher-lang', lang);
+            document.documentElement.lang = lang;
+            document.querySelectorAll('[data-en][data-zh]').forEach(el => {
+                el.innerHTML = lang === 'zh' ? el.dataset.zh : el.dataset.en;
+            });
+            document.querySelectorAll('[data-en-title][data-zh-title]').forEach(el => {
+                el.title = lang === 'zh' ? el.dataset.zhTitle : el.dataset.enTitle;
+            });
+            document.querySelectorAll('[data-en-placeholder][data-zh-placeholder]').forEach(el => {
+                el.placeholder = lang === 'zh' ? el.dataset.zhPlaceholder : el.dataset.enPlaceholder;
+            });
+            const langToggle = document.getElementById('langToggle');
+            if (langToggle) langToggle.textContent = lang === 'zh' ? 'EN' : '中文';
+            // Re-render dynamic content so language-dependent strings update
+            if (typeof updateExploreLabels === 'function') updateExploreLabels();
+        }
+
+        function toggleLanguage() {
+            applyLanguage(pageLang === 'en' ? 'zh' : 'en');
+        }
+
+        function t(en, zh) {
+            return pageLang === 'zh' ? (zh !== undefined ? zh : en) : en;
+        }
+
+function trackEvent(name, data) {
+            if (typeof umami !== 'undefined' && umami.track) {
+                try { umami.track(name, data || {}); } catch(e) {}
+            }
+            try { console.log('[track]', name, data); } catch(e) {}
+        }
+
+        // ==================== FEEDBACK WIDGET ====================
+        (function() {
+            var widget = document.getElementById('fbWidget');
+            var mini = document.getElementById('fbMini');
+            var expanded = document.getElementById('fbExpanded');
+            var thanks = document.getElementById('fbThanks');
+            var buttons = document.getElementById('fbButtons');
+            var submitBtn = document.getElementById('fbSubmit');
+            var closeBtn = document.getElementById('fbClose');
+            var emailInput = document.getElementById('fbEmail');
+            var VOTE_KEY = 'wavelab_fb_voted';
+            var selectedVotes = {};
+
+            // Already voted → show mini button only
+            if (store.get(VOTE_KEY)) {
+                mini.classList.add('show');
+            } else {
+                var showTimer = setTimeout(function() { widget.classList.add('show'); }, 25000);
+                var shown = false;
+                function showWidget() {
+                    if (shown || store.get(VOTE_KEY)) return;
+                    clearTimeout(showTimer);
+                    widget.classList.add('show');
+                    shown = true;
+                }
+                document.addEventListener('click', function(e) {
+                    if (e.target.classList && e.target.classList.contains('nav-tab')) {
+                        setTimeout(showWidget, 3000);
+                    }
+                }, { once: false });
+            }
+
+            // Vote buttons — toggle; useful/okay mutually exclusive; more toggles expanded
+            widget.querySelectorAll('.fb-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var vote = this.getAttribute('data-vote');
+
+                    if (vote === 'useful' || vote === 'okay') {
+                        if (selectedVotes[vote]) {
+                            delete selectedVotes[vote];
+                            this.classList.remove('selected');
+                        } else {
+                            selectedVotes[vote] = true;
+                            this.classList.add('selected');
+                            var other = vote === 'useful' ? 'okay' : 'useful';
+                            if (selectedVotes[other]) {
+                                delete selectedVotes[other];
+                                var otherBtn = widget.querySelector('.fb-btn[data-vote="' + other + '"]');
+                                if (otherBtn) otherBtn.classList.remove('selected');
+                            }
+                        }
+                    } else if (vote === 'more') {
+                        if (selectedVotes.more) {
+                            delete selectedVotes.more;
+                            this.classList.remove('selected');
+                            expanded.classList.remove('show');
+                        } else {
+                            selectedVotes.more = true;
+                            this.classList.add('selected');
+                            expanded.classList.add('show');
+                        }
+                    }
+                });
+            });
+
+            // Submit — collect all selections in one event
+            submitBtn.addEventListener('click', function() {
+                var votes = Object.keys(selectedVotes);
+                var experiments = [];
+                widget.querySelectorAll('.fb-check input:checked').forEach(function(cb) {
+                    experiments.push(cb.value);
+                });
+                var email = emailInput.value.trim();
+
+                trackEvent('feedback-submit', {
+                    votes: votes,
+                    experiments: experiments,
+                    has_email: !!email,
+                    email: email || null
+                });
+
+                store.set(VOTE_KEY, votes.join(',') + (email ? '|email' : ''));
+                showThanks();
+            });
+
+            // Close button
+            closeBtn.addEventListener('click', function() {
+                trackEvent('feedback-dismiss', {});
+                widget.classList.remove('show');
+                widget.classList.add('hide');
+                mini.classList.add('show');
+                store.set('wavelab_fb_dismissed', '1');
+            });
+
+            // Mini button → reopen
+            mini.addEventListener('click', function() {
+                widget.classList.remove('hide');
+                widget.classList.add('show');
+                mini.classList.remove('show');
+            });
+
+            // Enter key submits
+            emailInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); }
+            });
+
+            function showThanks() {
+                buttons.style.display = 'none';
+                expanded.classList.remove('show');
+                submitBtn.style.display = 'none';
+                thanks.classList.add('show');
+                trackEvent('feedback-completed', {});
+                setTimeout(function() {
+                    widget.classList.remove('show');
+                    widget.classList.add('hide');
+                    setTimeout(function() { mini.classList.add('show'); }, 400);
+                }, 2500);
+            }
+        })();
+
+                
+        let currentPage = 'explore';
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function sharePage() {
+            trackEvent('share-page', { url: window.location.href });
+            const url = window.location.href;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(() => showToast(t('🔗 Link copied to clipboard!', '🔗 链接已复制到剪贴板！')));
+            } else {
+                showToast('📋 Link: ' + url);
+            }
+        }
+// ==================== EXPLORE LAB ENGINE ====================
+        // (Adapted from the original constructive and destructive interference.html)
+        // ================================================================
+        //  ⚠️  INDEPENDENT TEACHER COPY  ⚠️
+        //  This Lab engine (TeacherLabEngine) is maintained SEPARATELY from
+        //  the Student version (WaveLabEngine in wave-lab-deploy/index.html).
+        //  Changes here do NOT affect the Student version, and changes to the
+        //  Student version do NOT propagate here.
+        //  Do NOT bulk-search-replace "TeacherLabEngine" into the student file,
+        //  and do NOT regenerate this file with the legacy _build_teacher.py
+        //  script — it would overwrite teacher-specific fixes.
+        // ================================================================
+        let labEngine = null;
+
+        function initLabEngine() {
+            if (labEngine) return;
+            labEngine = new TeacherLabEngine();
+            labEngine.init();
+        }
+
+        // Wrapper for external calls
+        function applyPreset(name) {
+            trackEvent('apply-preset', { preset: name });
+            if (labEngine) labEngine.applyPreset(name);
+        }
+
+        function saveExploreState() {
+            if (!labEngine) return;
+            const state = {
+                a1: labEngine.amplitude1,
+                a2: labEngine.amplitude2,
+                phase: labEngine.phaseDiffDeg,
+                f1: labEngine.freq1,
+                f2: labEngine.freq2,
+                obs: labEngine.obsX,
+            };
+            store.set('wavelab-explore', JSON.stringify(state));
+            showToast(t('💾 Parameters saved! They will be restored next time you open the Lab.', '💾 参数已保存！下次打开实验室将自动恢复。'));
+        }
+
+        function loadExploreState() {
+            try {
+                const state = JSON.parse(store.get('wavelab-explore'));
+                if (state && labEngine) {
+                    labEngine.loadState(state);
+                }
+            } catch(e) {}
+        }
+
+        class TeacherLabEngine {
+            constructor() {
+                this.amplitude1 = 1.0;
+                this.amplitude2 = 1.0;
+                this.phaseDiffDeg = 0;
+                this.phaseDiffRad = 0;
+                this.freq1 = 1.0;
+                this.freq2 = 1.0;
+                this.obsX = 3.0;
+                this.waveSpeed = 2.0;
+                this.isPaused = false;
+                this.animTime = 0;
+                this.lastFrameTime = null;
+                this.xMin = 0;
+                this.xMax = 6.0;
+                this.yMaxSpatial = 3.0;
+                this.obsLineX = 3.0;
+                this.timeHistory = [];
+                this.timeHistoryDuration = 10;
+                this.maxHistoryPoints = 600;
+                this.isDraggingObs = false;
+                this.spatialDims = { w: 1100, h: 420 };
+                this.timeDims = { w: 1100, h: 280 };
+                this.animFrameId = null;
+                this._cachedFont = null;
+            }
+
+            getOmega(freq) { return 2 * Math.PI * freq; }
+            getK(freq) { return this.getOmega(freq) / this.waveSpeed; }
+
+            waveDisplacement(x, t, amplitude, freq, phaseOffset) {
+                const k = this.getK(freq);
+                const omega = this.getOmega(freq);
+                return amplitude * Math.sin(k * x - omega * t + phaseOffset);
+            }
+
+            getObsDisplacements(t) {
+                const d1 = this.waveDisplacement(this.obsX, t, this.amplitude1, this.freq1, 0);
+                const d2 = this.waveDisplacement(this.obsX, t, this.amplitude2, this.freq2, this.phaseDiffRad);
+                return { d1, d2, dR: d1 + d2 };
+            }
+
+            getInterferenceType() {
+                if (Math.abs(this.amplitude1 - this.amplitude2) < 0.03 && Math.abs(this.amplitude1) < 0.05) return t('No significant wave', '无显著波');
+                const cosPhi = Math.cos(this.phaseDiffRad);
+                const totalA = Math.sqrt(this.amplitude1 * this.amplitude1 + this.amplitude2 * this.amplitude2 + 2 * this.amplitude1 * this.amplitude2 * cosPhi);
+                const maxPossible = this.amplitude1 + this.amplitude2;
+                const minPossible = Math.abs(this.amplitude1 - this.amplitude2);
+                if (totalA >= maxPossible * 0.97) return t('Fully constructive', '完全相长');
+                if (totalA <= minPossible * 1.08 && minPossible < 0.15) return t('Fully destructive', '完全相消');
+                if (totalA <= minPossible * 1.25) return t('Near destructive', '接近相消');
+                if (totalA >= maxPossible * 0.8) return t('Constructive bias', '偏向相长');
+                return t('Partial superposition', '部分叠加');
+            }
+
+            updateYMaxSpatial() {
+                this.yMaxSpatial = Math.max((this.amplitude1 + this.amplitude2) * 1.2, 2.5);
+            }
+
+            syncObsLineX() { this.obsLineX = this.obsX; }
+
+            setupCanvas(canvas, ctx, logicalWidth, logicalHeight) {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = logicalWidth * dpr;
+                canvas.height = logicalHeight * dpr;
+                canvas.style.width = logicalWidth + 'px';
+                canvas.style.height = logicalHeight + 'px';
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(dpr, dpr);
+                return { w: logicalWidth, h: logicalHeight, dpr };
+            }
+
+            resizeCanvases() {
+                const spatialCard = document.getElementById('spatialCard');
+                let availWidth = 0;
+                if (spatialCard) {
+                    availWidth = spatialCard.clientWidth - 32;
+                    // clientWidth can be 0 on a freshly revealed page; try getBoundingClientRect as a backup.
+                    if (!availWidth || availWidth < 200) {
+                        const rect = spatialCard.getBoundingClientRect();
+                        availWidth = Math.round(rect.width) - 32;
+                    }
+                }
+                if (!availWidth || availWidth < 200) {
+                    // Last resort: use window width but leave room for the control column.
+                    availWidth = Math.max(500, Math.min(1100, window.innerWidth - 420));
+                }
+                const spatialW = Math.max(500, Math.min(1100, availWidth));
+                const spatialH = Math.round(spatialW * 0.382);
+                const timeW = spatialW;
+                const timeH = Math.round(timeW * 0.255);
+
+                const sc = document.getElementById('spatialCanvas');
+                const tc = document.getElementById('timeCanvas');
+                if (!sc || !tc) return;
+                const sctx = sc.getContext('2d');
+                const tctx = tc.getContext('2d');
+                this.spatialDims = this.setupCanvas(sc, sctx, spatialW, spatialH);
+                this.timeDims = this.setupCanvas(tc, tctx, timeW, timeH);
+                console.log('[TeacherLabEngine] resizeCanvases:', this.spatialDims, this.timeDims);
+            }
+
+            drawSpatialWaveform(time) {
+                const sc = document.getElementById('spatialCanvas');
+                if (!sc) return;
+                const ctx = sc.getContext('2d');
+                const { w, h } = this.spatialDims;
+                ctx.clearRect(0, 0, w, h);
+
+                const marginLeft = 70;
+                const marginRight = 40;
+                const marginTop = 30;
+                const marginBottom = 45;
+                const plotW = w - marginLeft - marginRight;
+                const plotH = h - marginTop - marginBottom;
+                const cx = marginLeft;
+                const cy = marginTop;
+                const midY = cy + plotH / 2;
+                const yMax = this.yMaxSpatial;
+
+                function xToCanvas(xVal) { return cx + (xVal - 0) / 6.0 * plotW; }
+                function yToCanvas(yVal) { return midY - (yVal / yMax) * (plotH / 2); }
+
+                // Background
+                ctx.fillStyle = '#0d1117';
+                ctx.fillRect(cx, cy, plotW, plotH);
+                ctx.strokeStyle = '#21262d';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(cx, cy, plotW, plotH);
+
+                // Grid
+                ctx.strokeStyle = '#1a1f28';
+                ctx.lineWidth = 0.5;
+                ctx.setLineDash([4, 6]);
+                for (let i = -5; i <= 5; i++) {
+                    const yc = yToCanvas((i / 5) * yMax);
+                    if (yc >= cy && yc <= cy + plotH) { ctx.beginPath(); ctx.moveTo(cx, yc); ctx.lineTo(cx + plotW, yc); ctx.stroke(); }
+                }
+                for (let i = 0; i <= 12; i++) {
+                    const xc = xToCanvas(i * 0.5);
+                    ctx.beginPath(); ctx.moveTo(xc, cy); ctx.lineTo(xc, cy + plotH); ctx.stroke();
+                }
+                ctx.setLineDash([]);
+
+                // Zero line
+                ctx.strokeStyle = '#30363d';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(cx, midY); ctx.lineTo(cx + plotW, midY); ctx.stroke();
+
+                // Clip
+                ctx.save();
+                ctx.beginPath(); ctx.rect(cx, cy, plotW, plotH); ctx.clip();
+
+                const numSamples = 500;
+                const dx = 6.0 / numSamples;
+
+                // Single-pass: calculate all 3 waves simultaneously
+                const path1 = new Path2D();
+                const path2 = new Path2D();
+                const pathR = new Path2D();
+                for (let i = 0; i <= numSamples; i++) {
+                    const xVal = i * dx;
+                    const y1 = this.waveDisplacement(xVal, time, this.amplitude1, this.freq1, 0);
+                    const y2 = this.waveDisplacement(xVal, time, this.amplitude2, this.freq2, this.phaseDiffRad);
+                    const canvasX = xToCanvas(xVal);
+                    if (i === 0) {
+                        path1.moveTo(canvasX, yToCanvas(y1));
+                        path2.moveTo(canvasX, yToCanvas(y2));
+                        pathR.moveTo(canvasX, yToCanvas(y1 + y2));
+                    } else {
+                        path1.lineTo(canvasX, yToCanvas(y1));
+                        path2.lineTo(canvasX, yToCanvas(y2));
+                        pathR.lineTo(canvasX, yToCanvas(y1 + y2));
+                    }
+                }
+
+                // Wave 1
+                ctx.strokeStyle = 'rgba(88,166,255,0.85)';
+                ctx.lineWidth = 2.2;
+                ctx.stroke(path1);
+
+                // Wave 2
+                ctx.strokeStyle = 'rgba(248,81,73,0.85)';
+                ctx.lineWidth = 2.2;
+                ctx.stroke(path2);
+
+                // Resultant
+                ctx.strokeStyle = 'rgba(63,185,80,0.95)';
+                ctx.lineWidth = 3.5;
+                ctx.stroke(pathR);
+                ctx.restore();
+
+                // Observation line
+                const obsCanvasX = xToCanvas(this.obsLineX);
+                if (obsCanvasX >= cx && obsCanvasX <= cx + plotW) {
+                    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([8, 5]);
+                    ctx.beginPath(); ctx.moveTo(obsCanvasX, cy); ctx.lineTo(obsCanvasX, cy + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    const d1o = this.waveDisplacement(this.obsLineX, time, this.amplitude1, this.freq1, 0);
+                    const d2o = this.waveDisplacement(this.obsLineX, time, this.amplitude2, this.freq2, this.phaseDiffRad);
+                    const dRo = d1o + d2o;
+                    const markers = [
+                        { y: d1o, color: '#58a6ff', r: 7 },
+                        { y: d2o, color: '#f85149', r: 7 },
+                        { y: dRo, color: '#3fb950', r: 9 },
+                    ];
+                    markers.forEach(m => {
+                        const mcy = yToCanvas(m.y);
+                        if (mcy >= cy - 5 && mcy <= cy + plotH + 5) {
+                            ctx.fillStyle = m.color.replace(')', ',0.7)').replace('rgb', 'rgba');
+                            ctx.beginPath(); ctx.arc(obsCanvasX, mcy, m.r + 3, 0, Math.PI * 2); ctx.fill();
+                            ctx.fillStyle = m.color;
+                            ctx.beginPath(); ctx.arc(obsCanvasX, mcy, m.r, 0, Math.PI * 2); ctx.fill();
+                            ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+                        }
+                    });
+                }
+
+                // Labels
+                ctx.fillStyle = '#8b949e';
+                ctx.font = this.getCachedFont();
+                ctx.textAlign = 'center';
+                ctx.fillText(t('Position x', '位置 x'), cx + plotW / 2, cy + plotH + 22);
+                // X ticks
+                for (let i = 0; i <= 6; i++) {
+                    ctx.fillText(i, xToCanvas(i), cy + plotH + 14);
+                }
+                // Y ticks
+                ctx.textAlign = 'right';
+                for (let i = -4; i <= 4; i++) {
+                    const yVal = (i / 4) * yMax;
+                    if (Math.abs(yVal) < yMax * 1.05) ctx.fillText(yVal.toFixed(1), cx - 6, yToCanvas(yVal) + 4);
+                }
+            }
+
+            drawTimeEvolution(currentT) {
+                const tc = document.getElementById('timeCanvas');
+                if (!tc) return;
+                const ctx = tc.getContext('2d');
+                const { w, h } = this.timeDims;
+                ctx.clearRect(0, 0, w, h);
+
+                const marginLeft = 65;
+                const marginRight = 30;
+                const marginTop = 25;
+                const marginBottom = 40;
+                const plotW = w - marginLeft - marginRight;
+                const plotH = h - marginTop - marginBottom;
+                const cx = marginLeft;
+                const cy = marginTop;
+                const midY = cy + plotH / 2;
+                const yMax = this.yMaxSpatial;
+
+                const tMax = currentT;
+                const tMin = currentT - this.timeHistoryDuration;
+
+                function tToCanvas(tVal) { return cx + ((tVal - tMin) / (tMax - tMin)) * plotW; }
+                function yToCanvas(yVal) { return midY - (yVal / yMax) * (plotH / 2); }
+
+                ctx.fillStyle = '#0d1117';
+                ctx.fillRect(cx, cy, plotW, plotH);
+                ctx.strokeStyle = '#21262d';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(cx, cy, plotW, plotH);
+
+                // Grid
+                ctx.strokeStyle = '#1a1f28';
+                ctx.lineWidth = 0.5;
+                ctx.setLineDash([4, 6]);
+                for (let i = 0; i <= 10; i++) {
+                    const tc2 = tToCanvas(tMin + (i / 10) * (tMax - tMin));
+                    ctx.beginPath(); ctx.moveTo(tc2, cy); ctx.lineTo(tc2, cy + plotH); ctx.stroke();
+                }
+                ctx.setLineDash([]);
+                ctx.strokeStyle = '#30363d';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(cx, midY); ctx.lineTo(cx + plotW, midY); ctx.stroke();
+
+                ctx.save();
+                ctx.beginPath(); ctx.rect(cx, cy, plotW, plotH); ctx.clip();
+
+                if (this.timeHistory.length >= 2) {
+                    // Wave 1
+                    ctx.strokeStyle = 'rgba(88,166,255,0.8)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    let firstP = true;
+                    for (let i = 0; i < this.timeHistory.length; i++) {
+                        const pt = this.timeHistory[i];
+                        if (pt.time < tMin) continue;
+                        const tcx = tToCanvas(pt.time), tcy = yToCanvas(pt.disp1);
+                        if (firstP) { ctx.moveTo(tcx, tcy); firstP = false; } else ctx.lineTo(tcx, tcy);
+                    }
+                    ctx.stroke();
+
+                    // Wave 2
+                    ctx.strokeStyle = 'rgba(248,81,73,0.8)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    firstP = true;
+                    for (let i = 0; i < this.timeHistory.length; i++) {
+                        const pt = this.timeHistory[i];
+                        if (pt.time < tMin) continue;
+                        const tcx = tToCanvas(pt.time), tcy = yToCanvas(pt.disp2);
+                        if (firstP) { ctx.moveTo(tcx, tcy); firstP = false; } else ctx.lineTo(tcx, tcy);
+                    }
+                    ctx.stroke();
+
+                    // Resultant
+                    ctx.strokeStyle = 'rgba(63,185,80,0.9)';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    firstP = true;
+                    for (let i = 0; i < this.timeHistory.length; i++) {
+                        const pt = this.timeHistory[i];
+                        if (pt.time < tMin) continue;
+                        const tcx = tToCanvas(pt.time), tcy = yToCanvas(pt.dispR);
+                        if (firstP) { ctx.moveTo(tcx, tcy); firstP = false; } else ctx.lineTo(tcx, tcy);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Now indicator
+                const nowX = tToCanvas(currentT);
+                if (nowX >= cx && nowX <= cx + plotW) {
+                    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 6]);
+                    ctx.beginPath(); ctx.moveTo(nowX, cy); ctx.lineTo(nowX, cy + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Labels
+                ctx.fillStyle = '#8b949e';
+                ctx.font = this.getCachedFont();
+                ctx.textAlign = 'center';
+                ctx.fillText(t('Time t (s)', '时间 t (秒)'), cx + plotW / 2, cy + plotH + 22);
+                for (let i = 0; i <= 10; i++) {
+                    const tVal = tMin + (i / 10) * (tMax - tMin);
+                    ctx.fillText(tVal.toFixed(1) + 's', tToCanvas(tVal), cy + plotH + 14);
+                }
+            }
+
+            animate(timestamp) {
+                if (!this.isPaused) {
+                    if (this.lastFrameTime === null) this.lastFrameTime = timestamp;
+                    let dt = (timestamp - this.lastFrameTime) / 1000;
+                    if (dt <= 0) dt = 0.016;
+                    if (dt > 0.2) dt = 0.2;
+                    this.animTime += dt;
+                    this.lastFrameTime = timestamp;
+                } else {
+                    this.lastFrameTime = null;
+                }
+
+                const t = this.animTime;
+                const dispData = this.getObsDisplacements(t);
+                this.timeHistory.push({ time: t, disp1: dispData.d1, disp2: dispData.d2, dispR: dispData.dR });
+                const cutoff = t - this.timeHistoryDuration;
+                while (this.timeHistory.length > 0 && this.timeHistory[0].time < cutoff) this.timeHistory.shift();
+                while (this.timeHistory.length > this.maxHistoryPoints) this.timeHistory.shift();
+
+                this.updateYMaxSpatial();
+                this.drawSpatialWaveform(t);
+                this.drawTimeEvolution(t);
+
+                // Update chips
+                const cd1 = document.getElementById('chipDisp1');
+                const cd2 = document.getElementById('chipDisp2');
+                const cdR = document.getElementById('chipDispR');
+                const cl1 = document.getElementById('chipLambda1');
+                const cl2 = document.getElementById('chipLambda2');
+                const ci = document.getElementById('chipInterference');
+                if (cd1) cd1.textContent = dispData.d1.toFixed(3);
+                if (cd2) cd2.textContent = dispData.d2.toFixed(3);
+                if (cdR) cdR.textContent = dispData.dR.toFixed(3);
+                if (cl1) cl1.textContent = (this.waveSpeed / this.freq1).toFixed(2);
+                if (cl2) cl2.textContent = (this.waveSpeed / this.freq2).toFixed(2);
+                if (ci) ci.textContent = this.getInterferenceType();
+
+                this.animFrameId = requestAnimationFrame((ts) => this.animate(ts));
+            }
+
+            updateParams() {
+                this.amplitude1 = parseFloat(document.getElementById('sliderA1').value);
+                this.amplitude2 = parseFloat(document.getElementById('sliderA2').value);
+                this.phaseDiffDeg = parseFloat(document.getElementById('sliderPhase').value);
+                this.phaseDiffRad = this.phaseDiffDeg * Math.PI / 180;
+                this.freq1 = parseFloat(document.getElementById('sliderF1').value);
+                this.freq2 = parseFloat(document.getElementById('sliderF2').value);
+                this.obsX = parseFloat(document.getElementById('sliderObs').value);
+                this.syncObsLineX();
+                this.updateYMaxSpatial();
+
+                const valA1 = document.getElementById('valA1');
+                const valA2 = document.getElementById('valA2');
+                const valPhase = document.getElementById('valPhase');
+                const valF1 = document.getElementById('valF1');
+                const valF2 = document.getElementById('valF2');
+                const valObs = document.getElementById('valObs');
+                if (valA1) valA1.textContent = this.amplitude1.toFixed(2);
+                if (valA2) valA2.textContent = this.amplitude2.toFixed(2);
+                if (valPhase) valPhase.textContent = this.phaseDiffDeg.toFixed(0) + '°';
+                if (valF1) valF1.textContent = this.freq1.toFixed(2) + ' Hz';
+                if (valF2) valF2.textContent = this.freq2.toFixed(2) + ' Hz';
+                if (valObs) valObs.textContent = this.obsX.toFixed(2);
+            }
+
+            applyPreset(name) {
+                const presets = {
+                    constructive: { a1: 1.0, a2: 1.0, phase: 0, f1: 1.0, f2: 1.0, obs: 3.0 },
+                    destructive: { a1: 1.0, a2: 1.0, phase: 180, f1: 1.0, f2: 1.0, obs: 3.0 },
+                    beat: { a1: 1.0, a2: 1.0, phase: 0, f1: 1.0, f2: 1.15, obs: 3.0 },
+                    partial: { a1: 1.0, a2: 1.0, phase: 60, f1: 1.0, f2: 1.0, obs: 3.0 },
+                    diffAmp: { a1: 1.5, a2: 0.6, phase: 45, f1: 1.0, f2: 1.0, obs: 3.0 },
+                };
+                const p = presets[name];
+                if (!p) return;
+                document.getElementById('sliderA1').value = p.a1;
+                document.getElementById('sliderA2').value = p.a2;
+                document.getElementById('sliderPhase').value = p.phase;
+                document.getElementById('sliderF1').value = p.f1;
+                document.getElementById('sliderF2').value = p.f2;
+                document.getElementById('sliderObs').value = p.obs;
+                this.updateParams();
+                this.obsX = p.obs;
+                this.syncObsLineX();
+                const valObsPreset = document.getElementById('valObs');
+                if (valObsPreset) valObsPreset.textContent = this.obsX.toFixed(2);
+                this.updateYMaxSpatial();
+
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-preset'));
+                const ab = document.querySelector(`[data-preset="${name}"]`);
+                if (ab) ab.classList.add('active-preset');
+            }
+
+            loadState(state) {
+                if (!state) return;
+                document.getElementById('sliderA1').value = state.a1;
+                document.getElementById('sliderA2').value = state.a2;
+                document.getElementById('sliderPhase').value = state.phase;
+                document.getElementById('sliderF1').value = state.f1;
+                document.getElementById('sliderF2').value = state.f2;
+                document.getElementById('sliderObs').value = state.obs;
+                this.updateParams();
+                this.obsX = state.obs;
+                this.syncObsLineX();
+                const valObsLoad = document.getElementById('valObs');
+                if (valObsLoad) valObsLoad.textContent = this.obsX.toFixed(2);
+                this.updateYMaxSpatial();
+            }
+
+            init() {
+                try {
+                    this.updateParams();
+                    this.syncObsLineX();
+                    this.updateYMaxSpatial();
+                    this.timeHistory = [];
+                    this.animTime = 0;
+                    this.lastFrameTime = null;
+
+                    // Prefill history
+                    for (let i = 0; i < 200; i++) {
+                        const st = -this.timeHistoryDuration + (i / 200) * this.timeHistoryDuration;
+                        const dd = this.getObsDisplacements(Math.max(0, st));
+                        this.timeHistory.push({ time: Math.max(0, st), disp1: dd.d1, disp2: dd.d2, dispR: dd.dR });
+                    }
+
+                    // Wait for next frame so layout (clientWidth/offsetWidth) is ready
+                    // before we measure the parent card. Without this, a freshly-shown page
+                    // can report width=0 and the canvas is sized to 0x0.
+                    requestAnimationFrame(() => {
+                        try {
+                            this.resizeCanvases();
+                            this.drawSpatialWaveform(this.animTime);
+                            this.drawTimeEvolution(this.animTime);
+                        } catch (e) {
+                            this._showCanvasError('resize/draw', e);
+                        }
+                        // Then kick off the animation loop
+                        this.animFrameId = requestAnimationFrame((ts) => this.animate(ts));
+                    });
+
+                // Slider events
+                const sliders = ['sliderA1', 'sliderA2', 'sliderPhase', 'sliderF1', 'sliderF2'];
+                sliders.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.addEventListener('input', () => this.updateParams());
+                });
+                const sliderObs = document.getElementById('sliderObs');
+                if (sliderObs) sliderObs.addEventListener('input', () => {
+                    this.obsX = parseFloat(sliderObs.value);
+                    this.syncObsLineX();
+                    const valObsSlider = document.getElementById('valObs');
+                    if (valObsSlider) valObsSlider.textContent = this.obsX.toFixed(2);
+                    this.updateYMaxSpatial();
+                });
+
+                // Play/Pause
+                const toggleBtn = document.getElementById('togglePlay');
+                if (toggleBtn) toggleBtn.addEventListener('click', () => {
+                    this.isPaused = !this.isPaused;
+                    if (this.isPaused) {
+                        toggleBtn.textContent = t('▶️ Play animation', '▶️ 播放动画');
+                        toggleBtn.classList.add('paused');
+                        this.lastFrameTime = null;
+                    } else {
+                        toggleBtn.textContent = t('⏯️ Pause animation', '⏯️ 暂停动画');
+                        toggleBtn.classList.remove('paused');
+                    }
+                });
+
+                // Preset buttons
+                const presetBtns = document.getElementById('presetButtons');
+                if (presetBtns) presetBtns.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.preset-btn');
+                    if (!btn) return;
+                    const pn = btn.dataset.preset;
+                    if (pn) this.applyPreset(pn);
+                });
+
+                // Mouse drag on spatial canvas
+                const sc = document.getElementById('spatialCanvas');
+                if (sc) {
+                    const getPos = (e) => {
+                        const rect = sc.getBoundingClientRect();
+                        const scaleX = this.spatialDims.w / rect.width;
+                        return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * (this.spatialDims.h / rect.height) };
+                    };
+                    const obsCanvasX = () => {
+                        const marginLeft = 70;
+                        const plotW = this.spatialDims.w - marginLeft - 40;
+                        return marginLeft + ((this.obsLineX) / 6.0) * plotW;
+                    };
+
+                    sc.addEventListener('pointerdown', (e) => {
+                        const pos = getPos(e);
+                        if (Math.abs(pos.x - obsCanvasX()) < 30) {
+                            this.isDraggingObs = true;
+                            sc.style.cursor = 'grabbing';
+                            if (sc.setPointerCapture) {
+                                try { sc.setPointerCapture(e.pointerId); } catch(_) {}
+                            }
+                            e.preventDefault();
+                        }
+                    });
+                    window.addEventListener('pointermove', (e) => {
+                        if (!this.isDraggingObs) return;
+                        const pos = getPos(e);
+                        const marginLeft = 70;
+                        const plotW = this.spatialDims.w - marginLeft - 40;
+                        let xVal = ((pos.x - marginLeft) / plotW) * 6.0;
+                        xVal = Math.max(0.15, Math.min(5.85, xVal));
+                        this.obsLineX = xVal;
+                        this.obsX = xVal;
+                        const so = document.getElementById('sliderObs');
+                        if (so) so.value = xVal;
+                        const vo = document.getElementById('valObs');
+                        if (vo) vo.textContent = xVal.toFixed(2);
+                        this.updateYMaxSpatial();
+                    });
+                    window.addEventListener('pointerup', () => {
+                        if (this.isDraggingObs) {
+                            this.isDraggingObs = false;
+                            sc.style.cursor = 'col-resize';
+                        }
+                    });
+                    window.addEventListener('pointercancel', () => {
+                        this.isDraggingObs = false;
+                        sc.style.cursor = 'col-resize';
+                    });
+                }
+
+                // Keyboard
+                window.addEventListener('keydown', (e) => {
+                    if (currentPage !== 'explore') return;
+                    switch (e.key) {
+                        case ' ': e.preventDefault(); this.isPaused = !this.isPaused;
+                            const tb = document.getElementById('togglePlay');
+                            if (tb) {
+                                if (this.isPaused) { tb.textContent = t('▶️ Play animation', '▶️ 播放动画'); tb.classList.add('paused'); }
+                                else { tb.textContent = t('⏯️ Pause animation', '⏯️ 暂停动画'); tb.classList.remove('paused'); }
+                                this.lastFrameTime = null;
+                            }
+                            break;
+                        case '1': this.applyPreset('constructive'); break;
+                        case '2': this.applyPreset('destructive'); break;
+                        case '3': this.applyPreset('beat'); break;
+                        case '4': this.applyPreset('partial'); break;
+                        case '5': this.applyPreset('diffAmp'); break;
+                        case 'r': this.applyPreset('constructive'); this.animTime = 0; this.timeHistory = []; break;
+                        case 'ArrowLeft': e.preventDefault();
+                            this.obsX = Math.max(0.15, this.obsX - 0.08);
+                            this.obsLineX = this.obsX;
+                            const sliderObsLeft = document.getElementById('sliderObs');
+                            const valObsLeft = document.getElementById('valObs');
+                            if (sliderObsLeft) sliderObsLeft.value = this.obsX;
+                            if (valObsLeft) valObsLeft.textContent = this.obsX.toFixed(2);
+                            this.updateYMaxSpatial();
+                            break;
+                        case 'ArrowRight': e.preventDefault();
+                            this.obsX = Math.min(5.85, this.obsX + 0.08);
+                            this.obsLineX = this.obsX;
+                            const sliderObsRight = document.getElementById('sliderObs');
+                            const valObsRight = document.getElementById('valObs');
+                            if (sliderObsRight) sliderObsRight.value = this.obsX;
+                            if (valObsRight) valObsRight.textContent = this.obsX.toFixed(2);
+                            this.updateYMaxSpatial();
+                            break;
+                    }
+                });
+
+                // Load saved state
+                loadExploreState();
+
+                // Resize handler
+                window.addEventListener('resize', () => {
+                    if (currentPage === 'explore') this.resizeCanvases();
+                });
+                } catch (e) {
+                    this._showCanvasError('init', e);
+                }
+            }
+
+            _showCanvasError(phase, err) {
+                console.error('[TeacherLabEngine] ' + phase + ' error:', err);
+                try {
+                    const spatialCard = document.getElementById('spatialCard');
+                    if (spatialCard && !document.getElementById('wavelabCanvasError')) {
+                        const div = document.createElement('div');
+                        div.id = 'wavelabCanvasError';
+                        div.style.cssText = 'background:#3d0a0a;border:1px solid #f85149;color:#ffa198;padding:12px;margin:8px 0;border-radius:6px;font-family:monospace;font-size:12px;white-space:pre-wrap;';
+                        div.textContent = '⚠️ Canvas init error (' + phase + '): ' + (err && err.message ? err.message : err);
+                        spatialCard.parentNode.insertBefore(div, spatialCard);
+                    }
+                } catch (_) {}
+            }
+
+            destroy() {
+                if (this.animFrameId) { cancelAnimationFrame(this.animFrameId); this.animFrameId = null; }
+            }
+
+            resume() {
+                if (this.animFrameId) return; // already running
+                this.lastFrameTime = null;
+                this.animFrameId = requestAnimationFrame((ts) => this.animate(ts));
+            }
+
+            getCachedFont() {
+                if (!this._cachedFont) {
+                    this._cachedFont = '10px ' + getComputedStyle(document.body).fontFamily;
+                }
+                return this._cachedFont;
+            }
+        }
+
+
+        // Resize function for external use
+        function resizeCanvases() {
+            if (labEngine) labEngine.resizeCanvases();
+        }
+
+                // ==================== INITIALIZATION ====================
+        function initApp() {
+            // Apply saved language preference (default English)
+            applyLanguage(pageLang);
+
+            // Init the lab engine directly (single-page tool)
+            setTimeout(() => {
+                initLabEngine();
+            }, 50);
+
+            console.log('🌊 WaveLab Lab - Interactive wave superposition');
+            console.log('  🔬 Explore - Interactive Lab');
+            console.log('  ⌨️ Shortcuts: Space pause/play, 1-5 presets, ←/→ move observer, R reset');
+            console.log('  💾 Parameters auto-saved to local browser');
+        }
+
+        // Start
+        document.addEventListener('DOMContentLoaded', initApp);
+        trackEvent('page-view', { referrer: document.referrer });
+</script>
+</body>
+</html>
