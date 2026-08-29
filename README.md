@@ -62,8 +62,11 @@ WaveLab/
 
 ## App Icon
 
-目前 `AppIcon.appiconset` 已配置 1024×1024 占位图标。上架前建议换正式版：
-深蓝/紫色背景 + 白色叠加波形。拖入 Xcode → Assets.xcassets → AppIcon 即可。
+已配置 1024×1024 正式图标：深蓝背景 + 蓝/红/绿三波叠加（constructive interference），与 App 内 Canvas 配色一致。如果想换：
+
+1. 设计一张 1024×1024 的 PNG，**全幅无圆角、不要文字**（iOS 系统会自动加圆角，App Store 也禁文字水印）
+2. 拖入 Xcode → Assets.xcassets → AppIcon
+3. Xcode 会自动生成所有需要的尺寸
 
 ## Controls
 
